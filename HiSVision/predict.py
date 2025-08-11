@@ -55,7 +55,6 @@ torch.set_printoptions(precision=5,sci_mode=False)
 
 candicate_save_path = candicate_saved_path
 
-# Ensure output directory exists
 os.makedirs(output_path, exist_ok=True)
 
 filenames = []
@@ -142,7 +141,6 @@ for i in range(len(all_data)):
                     else:
                         flag = False
             if flag:
-                # Keep a path to the source candidate file for duplicate resolution
                 sv_list.append([chr, pos1, pos2, predicted_class, os.path.join(candicate_save_path, filenames[i])])
 
 
@@ -151,8 +149,6 @@ if len(sv_list) == 0:
         for item in sv_list:
             f.write("%s\n" % item)
 else:
-    print(sv_list[0])
-    # Determine inter vs intra by type of the 3rd element
     if isinstance(sv_list[0][2], str):
         with open(os.path.join(output_path, 'Inter_SV_list.txt'), 'w') as f:
             f.write('chrA' + "\t" + 'breakpoint_A' + "\t" + 'chrB' + "\t" + 'breakpoint_B' + "\t" + "SV_type" + "\n")
