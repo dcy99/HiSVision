@@ -55,6 +55,7 @@ torch.set_printoptions(precision=5,sci_mode=False)
 
 candicate_save_path = candicate_saved_path
 
+os.makedirs(output_path, exist_ok=True)
 
 filenames = []
 all_data =[]
@@ -90,8 +91,9 @@ for i in range(len(all_data)):
 
     prob, predicted_class = torch.max(output, 1)
     predicted_class = predicted_class.item()
+    prob_value = prob.item()
 
-    if predicted_class in [1,2,3,4,7,8] and prob > 0.9999 or predicted_class in [5,6] and prob > 0.99:
+    if ((predicted_class in [1,2,3,4,7,8] and prob_value > 0.9999) or (predicted_class in [5,6] and prob_value > 0.99)):
 
         if filenames[i].split('.')[0].split('_')[1][0].isalpha():
 
@@ -139,23 +141,23 @@ for i in range(len(all_data)):
                     else:
                         flag = False
             if flag:
-                sv_list.append([chr, pos1, pos2,predicted_class,os.path.join(txt_save_path,filenames[i])])
+                sv_list.append([chr, pos1, pos2, predicted_class, os.path.join(candicate_save_path, filenames[i])])
 
 
 if len(sv_list) == 0:
-    with open(os.join(output_path , 'SV_list.txt'), 'w') as f:
+    with open(os.path.join(output_path, 'SV_list.txt'), 'w') as f:
         for item in sv_list:
             f.write("%s\n" % item)
 else:
-    if sv_list[0][2][0].isalpha():
+    if isinstance(sv_list[0][2], str):
         with open(os.path.join(output_path, 'Inter_SV_list.txt'), 'w') as f:
             f.write('chrA' + "\t" + 'breakpoint_A' + "\t" + 'chrB' + "\t" + 'breakpoint_B' + "\t" + "SV_type" + "\n")
             for item in sv_list:
-                f.write(item[0] + '\t' + str(int(item[1]) * 50000) + '\t' + item[2] + '\t' + str(int(item[3]) * 50000) + '\t' + str(item[4]))
+                f.write(item[0] + '\t' + str(int(item[1]) * 50000) + '\t' + item[2] + '\t' + str(int(item[3]) * 50000) + '\t' + str(item[4]) + '\n')
 
     else:
         with open(os.path.join(output_path, 'Intra_SV_list.txt'), 'w') as f:
             f.write('chr' + "\t" + 'breakpoint_A' + "\t" + 'breakpoint_B' + "\t" + "SV_type" + "\n")
             for item in sv_list:
-                f.write(item[0] + '\t' + str(int(item[1]) * 50000) + '\t' + str(int(item[2]) * 50000) + '\t' + str(item[3]))
+                f.write(item[0] + '\t' + str(int(item[1]) * 50000) + '\t' + str(int(item[2]) * 50000) + '\t' + str(item[3]) + '\n')
 
