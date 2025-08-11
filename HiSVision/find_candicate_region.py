@@ -13,7 +13,7 @@ import argparse
 torch.set_grad_enabled(False)
 
 
-device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("[INFO] {}".format(device))
 
 transform = T.Compose([
@@ -66,7 +66,7 @@ def load_model(model_path, args):
     model, _, _ = build_model(args)
     model.cuda()
     model.eval()
-    state_dict = torch.load(model_path, map_location='cuda:0') 
+    state_dict = torch.load(model_path, map_location='cuda:0')
     model.load_state_dict(state_dict["model"])
     model.to(device)
     print("load model sucess")
@@ -90,7 +90,7 @@ def detect(im, model, transform, prob_threshold):
     keep = keep.cpu().detach().numpy()
 
     # ------------------------------------------------
-    keep_max = np.sort(probas.max(-1))[-3] 
+    keep_max = np.sort(probas.max(-1))[-3]
     if keep_max > prob_threshold:
         keep = probas.max(-1) >= keep_max
     else:
@@ -137,7 +137,7 @@ if __name__ == "__main__":
     output_path = main_args.output
 
     dfdetr = load_model(model_path, main_args)
-    resolution = 50000
+    resolution = 5000
     img_load_path = img_path
     files = os.listdir(img_load_path)
     img_save_path = output_path
@@ -147,7 +147,7 @@ if __name__ == "__main__":
     threshold = 0.85
 
     for file in files:
-        img_path = os.path.join(img_load_path, file) 
+        img_path = os.path.join(img_load_path, file)
         im = Image.open(img_path)
         w,h = im.size
         if w < 20 or h < 20:

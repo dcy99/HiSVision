@@ -17,7 +17,7 @@ def main():
 	args = get_args()
 	cool_file = args.cool_file
 	cell_name = cool_file.split("/")[-1].split('.')[0]
-	resolution = 50000
+	resolution = 5000
 	clr = cooler.Cooler(f'{cool_file}::resolutions/{resolution}')
 	contact_matrix = clr.matrix(balance=False)
 
